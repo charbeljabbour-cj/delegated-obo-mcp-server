@@ -72,7 +72,7 @@ sequenceDiagram
     IdP-->>Client: Access token (aud=api://obo-mcp-server, scp=crm.read)
     Client->>MCP: tools/call search_accounts + Authorization: Bearer
     MCP->>IdP: GET JWKS (cached by kid, rate-limited refresh)
-    MCP->>MCP: Validate iss, aud, exp, nbf, tid, azp, scp; check tool scope
+    MCP->>MCP: Validate iss, aud, exp, nbf, tid, azp, scp and check tool scope
     alt cache hit for (tid, oid, scopes, hash(assertion))
         MCP->>MCP: Re-check cached token oid and tid match caller
     else cache miss
