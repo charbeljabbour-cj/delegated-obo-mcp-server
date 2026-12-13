@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Lint, typecheck, tests, offline demo
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Sync dependencies
+        run: uv sync --extra dev --python 3.11
+
+      - name: Lint (ruff check)
+        run: uv run ruff check src tests
+
+      - name: Format check (ruff format)
+        run: uv run ruff format --check src tests
+
+      - name: Type check (mypy strict)
+        run: uv run mypy src
+
+      - name: Tests (pytest)
+        run: uv run pytest -v
+
+      - name: Offline delegated-access demo (both grant styles)
+        run: |
+          uv run obo-mcp demo --grant-style entra_obo
+          uv run obo-mcp demo --grant-style rfc8693
+
+  terraform:
+    name: Terraform fmt and validate (Azure)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+
+      - name: Terraform format check
+        run: terraform fmt -check -recursive infra
+
+      - name: Validate Azure module
+        working-directory: infra/azure
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+  docker:
+    name: Docker build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t delegated-obo-mcp-server:ci .
+
+      - name: Image smoke check
+        run: docker run --rm delegated-obo-mcp-server:ci obo-mcp demo

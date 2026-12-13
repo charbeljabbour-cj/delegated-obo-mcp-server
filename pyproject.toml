@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "delegated-obo-mcp-server"
+version = "0.1.0"
+description = "User-delegated MCP server that uses OAuth 2.0 On-Behalf-Of token exchange so every downstream CRM and mail call runs as the signed-in user, preserving row-level security."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Charbel Jabbour" }]
+keywords = [
+    "mcp",
+    "fastmcp",
+    "model-context-protocol",
+    "oauth2",
+    "on-behalf-of",
+    "token-exchange",
+    "rfc8693",
+    "row-level-security",
+    "opentelemetry",
+]
+dependencies = [
+    "cryptography>=43.0.0",
+    "fastapi>=0.115.0,<1.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "mcp>=1.12.0,<2.0.0",
+    "opentelemetry-api>=1.27.0,<2.0.0",
+    "opentelemetry-sdk>=1.27.0,<2.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "pyjwt[crypto]>=2.9.0,<3.0.0",
+    "uvicorn>=0.32.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.11.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+
+[project.scripts]
+obo-mcp = "delegated_obo_mcp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/delegated_obo_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "S"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+mypy_path = "src"
+packages = ["delegated_obo_mcp"]

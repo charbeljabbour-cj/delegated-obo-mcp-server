@@ -1,0 +1,21 @@
+name_prefix     = "obomcp"
+location        = "westeurope"
+container_image = "ghcr.io/your-org/delegated-obo-mcp-server:0.1.0"
+
+allowed_tenant_ids = [
+  "replace-with-your-tenant-id",
+]
+
+preauthorized_client_app_ids = [
+  "replace-with-agent-host-client-id",
+]
+
+public_base_url = "https://mcp.example.com"
+
+downstream = {
+  crm_base_url     = "https://crm-facade.example.com"
+  crm_scope        = "api://crm-facade/CRM.Read"
+  mail_base_url    = "https://mail-facade.example.com"
+  mail_read_scope  = "api://mail-facade/Mail.Read"
+  mail_write_scope = "api://mail-facade/Mail.ReadWrite"
+}
